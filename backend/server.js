@@ -22,6 +22,11 @@ app.use(
 );
 app.use(express.json());
 
+// Server health check (must stay before authenticated /api routers and rate limiting)
+app.get(['/', '/api/health'], (req, res) => {
+  res.json({ message: 'HeritageX API is running', status: 'ok' });
+});
+
 // Rate limiter middleware
 const { apiLimiter } = require('./middleware/rateLimiter');
 app.use('/api', apiLimiter);
@@ -78,11 +83,6 @@ app.use('/api/account', accountRoutes);
 app.use('/api/shop-ops/:slug', shopOps.shopRouter);
 app.use('/api', shopOps.globalRouter);
 app.use('/api/paint-shop', paintShopRoutes);
-
-// Server health check
-app.get(['/', '/api/health'], (req, res) => {
-  res.json({ message: 'HeritageX API is running', status: 'ok' });
-});
 
 // 404 handler
 app.use((req, res) => {
