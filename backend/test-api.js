@@ -15,7 +15,7 @@ async function runTests() {
   let failedCount = 0;
 
   async function testStep(name, fn) {
-    try {
+    try { 
       await fn();
       console.log(`  ✅ PASS: ${name}`);
       passedCount++;

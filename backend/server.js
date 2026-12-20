@@ -5,8 +5,21 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Trust Railway / reverse proxy headers (required by express-rate-limit in production)
+app.set('trust proxy', 1);
+
 // Middleware
-app.use(cors());
+const allowedOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+app.use(
+  cors(
+    allowedOrigins.length > 0
+      ? { origin: allowedOrigins, credentials: true }
+      : undefined
+  )
+);
 app.use(express.json());
 
 // Rate limiter middleware
@@ -87,8 +100,8 @@ app.use((err, req, res, next) => {
 
 const db = require('./config/db');
 
-const server = app.listen(PORT, async () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
+const server = app.listen(PORT, '0.0.0.0', async () => {
+  console.log(`Server is running on http://0.0.0.0:${PORT}`);
   try {
     const connection = await db.getConnection();
     console.log('Database connected successfully.');
@@ -100,10 +113,12 @@ const server = app.listen(PORT, async () => {
 });
 
 // Graceful shutdown
-process.on('SIGINT', async () => {
-  console.log('\nShutting down server gracefully...');
+const shutdown = (signal) => {
+  console.log(`\nReceived ${signal}. Shutting down server gracefully...`);
   server.close(() => {
     console.log('HTTP server closed.');
     process.exit(0);
   });
-});
+};
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));

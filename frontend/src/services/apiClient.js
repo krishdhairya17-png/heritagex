@@ -44,10 +44,11 @@ export async function apiUpload(path, formData, { token = getApiToken() } = {}) 
 
 /** Fetches a protected file with the login token and returns a blob: URL (iframes cannot send the Authorization header). */
 export async function apiBlobUrl(path, { token = getApiToken() } = {}) {
+  const apiOrigin = API_BASE_URL.replace(/\/api$/, "");
   const fullPath = path.startsWith("http")
     ? path
     : path.startsWith("/api")
-    ? path
+    ? `${apiOrigin}${path}`
     : `${API_BASE_URL}${path}`;
   const response = await fetch(fullPath, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!response.ok) { const payload = await response.json().catch(() => ({})); throw new Error(payload.error || `Could not open the file (${response.status})`); }

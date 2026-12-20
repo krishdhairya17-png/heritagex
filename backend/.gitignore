@@ -1,20 +1,10 @@
 node_modules/
 .env
-.DS_Store
-npm-debug.log*
-uploads/calendars/*
-!uploads/calendars/.gitkeep
-
-
-
-
-
-cat << 'EOF' > .gitignore
-node_modules/
-.env
 .env.*
 !.env.example
 dist/
 build/
 .DS_Store
-EOF
+npm-debug.log*
+uploads/calendars/*
+!uploads/calendars/.gitkeep
